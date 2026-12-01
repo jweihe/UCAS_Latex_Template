@@ -1,152 +1,216 @@
 %!TeX program = xelatex
-\documentclass[12pt,hyperref,a4paper,UTF8]{ctexart}
+\documentclass[12pt,a4paper,UTF8]{ctexart}
 \usepackage{UCASReport}
 
-%%-------------------------------正文开始---------------------------%%
+%%==================== 报告全局信息配置 ====================%%
+% 无需修改 UCASReport.sty，直接在此处配置封面、页眉与排版参数即可。
+% 可选字段（如 subtitle, course, major/class, instructor/teacher）留空或注释则不在封面显示。
+\ucassetup{
+    title       = {XXXX课程报告},
+    subtitle    = {XXXXXX进展调研与实验分析},
+    % course    = {高级人工智能},                % 可选：课程名称
+    % major     = {计算机科学与技术},            % 可选：专业（本科生可用 class = {XXXX班}）
+    author      = {XXX},
+    id          = {在此填写学号},
+    institute   = {中国科学院计算技术研究所},
+    % instructor= {XXX 教授},                    % 可选：指导教师（或使用 teacher = {...} 显示“授课教师”）
+    date        = {\today},                      % 日期（留空 date = {} 则不显示）
+    header      = {中国科学院大学课程报告},      % 页眉居中文字（省略则默认使用 title；设为空 {} 则隐藏页眉）
+    % headerleft= {},                            % 可选：页眉左侧文字
+    % headerright= {},                           % 可选：页眉右侧文字
+    linespread  = {1.35},                        % 行距倍数：默认 1.35（约 20pt），可改为 1.25 或 1.5
+    % bibstyle  = {auto},                        % 参考文献样式：默认 auto（GB/T 7714 数字编码制），可改 unsrt
+    % colorlinks= {true},                        % 打印黑白版可设为 false
+}
+
+%%======================== 正文开始 ========================%%
 \begin{document}
 
-%%-----------------------封面--------------------%%
+%%------------------------ 封面页 --------------------------%%
 \cover
 
-%%------------------摘要-------------%%
-%\begin{abstract}
-%
-%在此填写摘要内容
-%
-%\end{abstract}
+%%-------------------- 前置页（罗马数字页码） --------------%%
+\frontmatter
 
-\thispagestyle{empty} % 首页不显示页码
+%%------------------------ 摘要页 --------------------------%%
+\begin{abstract}
+本模板面向中国科学院大学（UCAS）研究生与本科生的平时作业、文献综述、实验报告及结课论文编写。默认采用 A4 纸张、上下左右 2.5\,cm 页边距，正文使用 12\,pt（小四号）字体，中文为宋体，英文与数字为 Times New Roman，整体排版简洁规范、开箱即用。
 
-%%--------------------------目录页------------------------%%
+针对日常课程论文的高频排版需求，模板提供了统一的 \verb|\ucassetup{...}| 全局配置接口，支持中英文摘要与关键词、灵活行距调节、标准学术三线表、并排子图、定理证明环境、中英文代码高亮、中文算法伪代码以及符合 GB/T 7714 国家标准的参考文献引用格式。
+
+\keywords{中国科学院大学；课程报告；\LaTeX{} 模板；学术排版；GB/T 7714}
+\end{abstract}
+
+%% 如课程要求同时提供英文摘要，取消下方注释即可：
+% \begin{enabstract}
+% This \LaTeX{} template is designed for coursework reports, literature reviews, lab reports, and term papers at the University of Chinese Academy of Sciences (UCAS). Built upon \texttt{ctexart}, it provides a clean configuration interface via \verb|\ucassetup{...}| along with comprehensive support for bilingual abstracts, customizable line spacing, three-line academic tables, subfigures, theorem environments, code listings, Chinese pseudocode, and GB/T 7714 bibliography styles.
+%
+% \enkeywords{University of Chinese Academy of Sciences; Course Report; \LaTeX{} Template; Academic Typesetting}
+% \end{enabstract}
+
+%%------------------------ 目录页 --------------------------%%
 \newpage
 \tableofcontents
 
-%%------------------------正文页从这里开始-------------------%
-\newpage
+%%-------------------- 正文页（从第 1 页开始） -------------%%
+\mainmatter
 
-%%可选择这里也放一个标题
-%\begin{center}
-%    \title{ \Huge \textbf{{标题}}}
-%\end{center}
+\section{模板说明与全局配置}
+本模板适用于国科大各院系、各研究所课程的读书报告、程序设计实验报告及期末结课论文。编译链推荐使用 \texttt{latexmk -xelatex}，或手动按顺序执行：
+\begin{center}
+    \texttt{xelatex} $\rightarrow$ \texttt{bibtex} $\rightarrow$ \texttt{xelatex} $\rightarrow$ \texttt{xelatex}
+\end{center}
 
-\section{模板说明}
-本模板主要适用于一些课程的平时论文以及期末论文，默认页边距为2.5cm，中文宋体，英文Times New Roman，字号为12pt（小四）。
-
-编译方式：\verb|xelatex -> bibtex -> xelatex*2|
-
-
-默认模板文件由以下四部分组成：
+项目主要由以下核心文件组成：
 \begin{itemize}
-    \item \texttt{main.tex} 主文件
-    \item \texttt{reference.bib} 参考文献，使用bibtex
-    \item \texttt{UCASReport.sty} 文档格式控制，包括一些基础的设置，如页眉、标题、姓名等
-    \item \texttt{figures} 放置图片的文件夹
+    \item \texttt{main.tex}：报告主文档，包含封面配置、摘要、目录与正文内容；
+    \item \texttt{UCASReport.sty}：格式控制宏包，封装页面尺寸、封面、字体、定理及代码样式；
+    \item \texttt{reference.bib}：BibTeX 参考文献数据库；
+    \item \texttt{figures/}：图片资源目录（内含矢量版校徽 \texttt{ucas\_logo.pdf}）。
 \end{itemize}
 
-第一次使用时需前往\texttt{UCASReport.sty} 对标题、姓名、学号、院所、页眉等进行设置，设置完后即可一劳永逸，封面logo亦可替换
+\subsection{常用配置参数速查}
+使用时无需改动 \texttt{UCASReport.sty}，直接在 \texttt{main.tex} 导言区的 \verb|\ucassetup{...}| 中修改对应键值即可，核心参数如\autoref{tab:config}所示。
 
-默认带有封面页以及目录页，页码从目录页开始
+\begin{table}[!htbp]
+    \centering
+    \caption{\texttt{\textbackslash ucassetup} 常用配置项说明（标准三线表示例）}
+    \label{tab:config}
+    \begin{tabularx}{\textwidth}{llX}
+        \toprule
+        \textbf{参数名} & \textbf{默认值} & \textbf{功能说明} \\
+        \midrule
+        \texttt{title} / \texttt{subtitle} & 示例标题 / 空 & 封面主标题与下划线副标题（副标题留空自动隐藏） \\
+        \texttt{author} / \texttt{id} & 示例姓名 / 学号 & 作者姓名与学号（\texttt{studentid} 为同义别名） \\
+        \texttt{institute} & 计算技术研究所 & 培养单位或学院名称（\texttt{department} 为同义别名） \\
+        \texttt{course} & 空（隐藏） & 选填：封面显示“课程”行 \\
+        \texttt{major} / \texttt{class} & 空（隐藏） & 选填：封面分别显示“专业”或“班级”行 \\
+        \texttt{instructor} / \texttt{teacher} & 空（隐藏） & 选填：封面分别显示“指导教师”或“授课教师”行 \\
+        \texttt{header} & 同 \texttt{title} & 页眉居中文字（设为空 \texttt{\{\}} 可隐藏页眉与分隔线） \\
+        \texttt{linespread} & \texttt{1.35} & 正文行距倍数（可按课程要求设为 \texttt{1.25} 或 \texttt{1.5}） \\
+        \texttt{colorlinks} & \texttt{true} & 超链接着色开关（提交打印版可设为 \texttt{false}） \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
 
-\section{一些插入功能}
-\subsection{插入公式}
-行内公式$v-\varepsilon+\phi=2$。
+\section{常用学术排版示例}
 
-插入行间公式如\autoref{Euler}：
+\subsection{数学公式与定理环境}
+行内公式示例：设连通平面图的顶点数、边数和面数分别为 $v, \varepsilon, \phi$，则满足欧拉公式 $v - \varepsilon + \phi = 2$。独立编号公式如\autoref{eq:euler}与多行对齐公式\autoref{eq:softmax}所示：
 \begin{equation}
-    v-\varepsilon+\phi=2
-    \label{Euler}
+    v - \varepsilon + \phi = 2
+    \label{eq:euler}
+\end{equation}
+\begin{equation}
+    \begin{aligned}
+        \mathrm{Attention}(Q, K, V) &= \mathrm{softmax}\!\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V, \\
+        \mathrm{softmax}(z_i) &= \frac{\exp(z_i)}{\sum_{j=1}^{N}\exp(z_j)}.
+    \end{aligned}
+    \label{eq:softmax}
 \end{equation}
 
-\subsection{插入图片}
-UCAS校徽如\autoref{UCAS}所示，注意这里使用了\verb|~\autoref{}|命令，也就是会自动生成“图”“式”等前缀，无需手动输入。
+模板内置了 \texttt{Theorem}（定理）、\texttt{Lemma}（引理）、\texttt{Corollary}（推论）、\texttt{Proposition}（命题）、\texttt{Definition}（定义）、\texttt{Example}（例）与 \texttt{Remark}（注）环境，并支持通过 \verb|\autoref{}| 自动识别对应的中文环境前缀（例如引用\autoref{def:kl}与\autoref{thm:gibbs}）：
+
+\begin{Definition}[KL 散度]
+    \label{def:kl}
+    对于离散概率分布 $P$ 与 $Q$，定义其 Kullback--Leibler 散度为
+    $D_{\mathrm{KL}}(P \parallel Q) = \sum_{x} P(x) \log \frac{P(x)}{Q(x)}$。
+\end{Definition}
+
+\begin{Theorem}[Gibbs 不等式]
+    \label{thm:gibbs}
+    对任意两个概率分布 $P$ 和 $Q$，恒有 $D_{\mathrm{KL}}(P \parallel Q) \ge 0$，且等号成立当且仅当 $P = Q$ 几乎处处成立。
+\end{Theorem}
+
+\begin{proof}
+    由对数函数的凹性可知 $\log t \le t - 1$（当且仅当 $t=1$ 时取等），将其应用于 $t = Q(x)/P(x)$ 并对 $P(x)$ 求期望即可得证。
+\end{proof}
+
+\subsection{单图与并排子图插入}
+模板加载了 \texttt{caption} 与 \texttt{subcaption} 宏包，支持单张图片（如\autoref{fig:ucas-single}）及多张并排子图（如\autoref{fig:subfigs}中的\autoref{fig:sub-a}与\autoref{fig:sub-b}）。所有交叉引用均可直接使用 \verb|\autoref{}| 自动生成“图”“子图”前缀。
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width =.4\textwidth]{figures/ucas_logo.pdf}
-    \caption{中国科学院大学}
-    \label{UCAS}
+    \includegraphics[width=0.42\textwidth]{figures/ucas_logo.pdf}
+    \caption{中国科学院大学矢量校徽示例}
+    \label{fig:ucas-single}
 \end{figure}
 
-插入上面图片的代码：
-
-\begin{verbatim}
-    \begin{figure}[!htbp]
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}[b]{0.45\textwidth}
         \centering
-        \includegraphics[width =.4\textwidth]{figures/ucas_logo.pdf}
-        \caption{中国科学院大学}
-        \label{UCAS}
-    \end{figure}
-\end{verbatim}
+        \includegraphics[width=0.85\textwidth]{figures/ucas_logo.pdf}
+        \caption{左侧子图示例}
+        \label{fig:sub-a}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=0.85\textwidth]{figures/ucas_logo.pdf}
+        \caption{右侧子图示例}
+        \label{fig:sub-b}
+    \end{subfigure}
+    \caption{使用 \texttt{subfigure} 环境实现双栏并排子图}
+    \label{fig:subfigs}
+\end{figure}
 
-\subsection{插入文本框}
-本模板定义了一个圆角灰底的文本框，使用简化命令\verb|\tbox{}|即可，如果你不喜欢，可以前往 \texttt{UCASReport.sty}对其进行修改。
+\subsection{代码高亮与算法伪代码}
+模板基于 \texttt{listings} 配置了支持自动折行与中文注释的学术代码块样式，同时加载了 \texttt{algorithm} 与 \texttt{algpseudocode} 宏包用于编写中文伪代码（见\autoref{alg:binary-search}）。
+
+\begin{lstlisting}[language=Python, caption={Python 代码高亮示例（支持中文注释）}, label={lst:python}]
+import numpy as np
+
+def cosine_similarity(u: np.ndarray, v: np.ndarray) -> float:
+    """计算两个向量的余弦相似度"""
+    norm_product = np.linalg.norm(u) * np.linalg.norm(v)
+    return float(np.dot(u, v) / (norm_product + 1e-12))
+\end{lstlisting}
+
+\begin{algorithm}[!htbp]
+    \caption{二分查找算法（Binary Search）}
+    \label{alg:binary-search}
+    \begin{algorithmic}[1]
+        \Require 升序数组 $A[1 \dots n]$，目标值 $x$
+        \Ensure 目标值下标 $k$（若不存在则返回 $-1$）
+        \State $l \gets 1,\; r \gets n$
+        \While{$l \le r$}
+            \State $m \gets \lfloor (l + r) / 2 \rfloor$
+            \If{$A[m] = x$}
+                \State \Return $m$
+            \ElsIf{$A[m] < x$}
+                \State $l \gets m + 1$
+            \Else
+                \State $r \gets m - 1$
+            \EndIf
+        \EndWhile
+        \State \Return $-1$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{特色圆角提示框}
+使用 \verb|\tbox{...}| 命令可快速插入重点结论或提示框，也可通过可选参数自定义宽度（如 \verb|\tbox[0.85\textwidth]{...}|）：
 
 \tbox{
-    这是一个圆角灰底的文本框
+    \textbf{排版小贴士：}若课程要求正文采用标准 1.5 倍行距，只需在文档开头的 \texttt{\textbackslash ucassetup} 中将 \texttt{linespread} 设为 \texttt{1.5} 即可全局生效。
 }
 
-\subsection{插入表格}
-本模板文件如\autoref{doc}所示。
-\begin{table}[!htbp]
-    \centering
-    \begin{tabular}{l  | l}
-    \hline
-        文件名 & 说明 \\
-        \hline
-        \texttt{main.tex}  & 主文件 \\
-        \texttt{reference.bib} & 参考文献 \\
-        \texttt{UCASReport.sty}  & 文档格式控制\\
-        \texttt{figures}  & 图片文件夹 \\
-        \hline
-    \end{tabular}
-    \caption{本模板文件组成}
-    \label{doc}
-\end{table}
-
-%\section{定理环境}
-%\begin{Theorem}
-%\end{Theorem}
-%
-%\begin{Lemma}
-%\end{Lemma}
-%
-%\begin{Corollary}
-%\end{Corollary}
-%
-%\begin{Proposition}
-%\end{Proposition}
-%
-%\begin{Definition}
-%\end{Definition}
-%
-%\begin{Example}
-%\end{Example}
-%
-%\begin{proof}
-%\end{proof}
-
-\subsection{插入参考文献}
-直接使用\verb|\cite{}|即可。
-
-例如：
-
-
-   \textit{ 此处引用了文献\cite{0Isaac}。此处引用了文献\cite{2016The}}
-
-
-引用过的文献会自动出现在参考文献中。
-
-\section{写在最后}
-\subsection{发布地址}
+\subsection{参考文献引用}
+模板默认优先采用符合国家标准 GB/T 7714 的顺序编码制样式，同时提供两种常用引用方式：
 \begin{itemize}
-    \item Github: \url{https://github.com/jweihe/UCAS_Latex_Template}
-    \item Overleaf:  \url{https://www.overleaf.com/latex/templates/UCASke-cheng-lun-wen-mo-ban/bcwvxncqffkw}
+    \item \textbf{行内平排引用}（\verb|\cite{}|）：例如“正如牛顿力学史研究~\cite{white1997isaac,iliffe2016cambridge} 与深度学习经典工作~\cite{vaswani2017attention} 所指出……”；
+    \item \textbf{上标引用}（\verb|\upcite{}|）：例如“国科大学位论文排版规范已有成熟实践\upcite{mohuangrui2023ucasthesis}”。
 \end{itemize}
 
-%%----------- 参考文献 -------------------%%
-%在reference.bib文件中填写参考文献，此处自动生成
+\section{发布地址与致谢}
+本模板开源维护地址如下，欢迎提交 Issue 或 Pull Request 共同完善：
+\begin{itemize}
+    \item GitHub 仓库：\url{https://github.com/jweihe/UCAS_Latex_Template}
+    \item Overleaf 在线模板：\url{https://www.overleaf.com/latex/templates/zhong-guo-ke-xue-yuan-da-xue-ke-cheng-lun-wen-mo-ban/nphpxhhqvnds}
+\end{itemize}
 
+%%------------------------ 参考文献 ------------------------%%
+% 在 reference.bib 文件中维护 BibTeX 条目，此处自动按引用顺序生成列表
 \reference
-
 
 \end{document}
