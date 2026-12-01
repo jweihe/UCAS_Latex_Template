@@ -1,143 +1,460 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%UCAS课程论文模板
-%%作者：jweihe
-%%License：Creative Commons CC BY 4.0
-%%GitHub：https://github.com/jweihe/UCAS_Latex_Template
-%%Overleaf：https://www.overleaf.com/latex/templates/zhong-guo-ke-xue-yuan-da-xue-ke-cheng-lun-wen-mo-ban/nphpxhhqvnds
-
-%%最后更改于2023/06/05
+%% 中国科学院大学（UCAS）通用课程大作业/结课报告模板
+%% 作者：jweihe
+%% License：Creative Commons CC BY 4.0
+%% GitHub：https://github.com/jweihe/UCAS_Latex_Template
+%% Overleaf：https://www.overleaf.com/latex/templates/zhong-guo-ke-xue-yuan-da-xue-ke-cheng-lun-wen-mo-ban/nphpxhhqvnds
+%% 最后更新：2026/12/01 (v2.0)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% 致谢：早期版本参考了 Shawn Wang 的“北京大学课程论文模板”
+%% https://www.overleaf.com/latex/templates/bei-jing-da-xue-ke-cheng-lun-wen-mo-ban/yntmqcktrzfh
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{UCASReport}[2026/12/01 v2.0 UCAS Course Report Template]
 
-%%在"北京大学课程论文模板"基础上修改而来
-%%原作者：Shawn Wang
-%%Overleaf地址：https://www.overleaf.com/latex/templates/bei-jing-da-xue-ke-cheng-lun-wen-mo-ban/yntmqcktrzfh
+%%========================================
+%% 1. 页面布局与基础宏包
+%%========================================
+\RequirePackage[
+    a4paper,
+    left=2.50cm,
+    right=2.50cm,
+    top=2.50cm,
+    bottom=2.50cm,
+    headheight=15pt,
+    headsep=18pt,
+    footskip=24pt
+]{geometry}
 
+\RequirePackage{keyval}
+\RequirePackage{etoolbox}
+\RequirePackage{iftex}
+\RequirePackage{calc}
+\RequirePackage{setspace}
 
-\ProvidesPackage{UCASReport}
+%% 数学与符号宏包
+\RequirePackage{amsmath,amssymb,amsfonts,amsthm,amsxtra,bm,latexsym}
+\RequirePackage{siunitx}
 
-%%页边距
-\RequirePackage[left=2.50cm, right=2.50cm, top=2.50cm, bottom=2.50cm]{geometry}
-
-%%一些必要的宏包
-\RequirePackage[unicode=true,colorlinks,urlcolor=blue,linkcolor=blue,bookmarksnumbered=blue]{hyperref}
-\RequirePackage{latexsym,amssymb,amsmath,amsbsy,amsopn,amstext,amsthm,amsxtra,color,bm,calc,ifpdf}
-\RequirePackage{graphicx}
-\RequirePackage{enumerate}
-\RequirePackage{fancyhdr}
-\RequirePackage{listings}
-\RequirePackage{multirow}
-\RequirePackage{makeidx}
+%% 颜色与图形宏包
 \RequirePackage{xcolor}
-\RequirePackage{fontspec}
-\RequirePackage{subfigure}
-\PassOptionsToPackage{hyphens}{url}
-\RequirePackage{hyperref}
-\RequirePackage{pythonhighlight}
+\RequirePackage{graphicx}
+\RequirePackage{float}
+\RequirePackage{caption}
+\RequirePackage{subcaption}
 
+%% 表格增强宏包（支持标准学术三线表与复杂表格）
+\RequirePackage{array}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{makecell}
+\RequirePackage{tabularx}
+\RequirePackage{threeparttable}
+
+%% 列表、下划线与文本框宏包
+\RequirePackage[shortlabels]{enumitem}
+\RequirePackage[normalem]{ulem}
+\RequirePackage{fancyhdr}
+\RequirePackage{makeidx}
 \RequirePackage{tcolorbox}
 
-\RequirePackage{fontawesome}
+%% 代码高亮与算法伪代码宏包
+\RequirePackage{listings}
+\IfFileExists{pythonhighlight.sty}{\RequirePackage{pythonhighlight}}{}
+\RequirePackage{algorithm}
+\RequirePackage{algpseudocode}
 
-%% 更改摘要二字的样式
-\renewcommand{\abstractname}{\textbf{\large {摘\quad 要}}} 
+%% 图标字体（优先使用兼容性更好的 fontawesome5）
+\IfFileExists{fontawesome5.sty}{\RequirePackage{fontawesome5}}{}
 
-%可固定下划线长度
+%%========================================
+%% 2. 字体与主题配色设置
+%%========================================
+\ifXeTeX
+    \RequirePackage{fontspec}
+    \IfFontExistsTF{Times New Roman}{%
+        \setmainfont{Times New Roman}%
+    }{%
+        \IfFontExistsTF{TeX Gyre Termes}{%
+            \setmainfont{TeX Gyre Termes}%
+        }{}%
+    }
+\fi
+
+% 国科大标准深蓝及辅助学术配色
+\definecolor{ucasblue}{RGB}{0, 70, 140}
+\definecolor{codebg}{RGB}{248, 249, 250}
+\definecolor{codeframe}{RGB}{218, 222, 228}
+\definecolor{codecomment}{RGB}{85, 130, 90}
+\definecolor{codestring}{RGB}{163, 21, 21}
+
+%%========================================
+%% 3. 全局键值配置接口 \ucassetup{...}
+%%========================================
 \makeatletter
-\newcommand\dlmu[2][4cm]{\hskip1pt\underline{\hb@xt@ #1{\hss#2\hss}}\hskip3pt}
-\makeatother
 
-%更改主题
-% \hypersetup{
-%     colorlinks=true,
-%     linkcolor=blue,
-%     filecolor=blue,      
-%     urlcolor=Magenta,
-%     citecolor=orange,
-% }
+% 内部存储宏（默认值）
+\def\ucas@title{XXXX课程报告}
+\def\ucas@subtitle{}
+\def\ucas@course{}
+\def\ucas@author{XXX}
+\def\ucas@id{在此填写学号}
+\def\ucas@institute{中国科学院计算技术研究所}
+\def\ucas@major{}
+\def\ucas@majorlabel{专\hfill 业}
+\def\ucas@instructor{}
+\def\ucas@instructorlabel{指\hfill 导\hfill 教\hfill 师}
+\def\ucas@date{\today}
+\def\ucas@logo{figures/ucas_logo.pdf}
+\def\ucas@logowidth{0.62\textwidth}
+\def\ucas@header{}
+\newif\ifucas@header@custom
+\ucas@header@customfalse
+\def\ucas@headerleft{}
+\def\ucas@headerright{}
+\def\ucas@linespread{1.35}
+\def\ucas@bibstyle{auto}
+\newif\ifucas@colorlinks
+\ucas@colorlinkstrue
 
-%%对一些autoref的中文引用名作修改
+% 定义 \ucassetup 键值项
+\define@key{ucas}{title}{\def\ucas@title{#1}}
+\define@key{ucas}{subtitle}{\def\ucas@subtitle{#1}}
+\define@key{ucas}{course}{\def\ucas@course{#1}}
+\define@key{ucas}{author}{\def\ucas@author{#1}}
+\define@key{ucas}{id}{\def\ucas@id{#1}}
+\define@key{ucas}{studentid}{\def\ucas@id{#1}}
+\define@key{ucas}{institute}{\def\ucas@institute{#1}}
+\define@key{ucas}{department}{\def\ucas@institute{#1}}
+\define@key{ucas}{major}{\def\ucas@major{#1}\def\ucas@majorlabel{专\hfill 业}}
+\define@key{ucas}{class}{\def\ucas@major{#1}\def\ucas@majorlabel{班\hfill 级}}
+\define@key{ucas}{instructor}{\def\ucas@instructor{#1}\def\ucas@instructorlabel{指\hfill 导\hfill 教\hfill 师}}
+\define@key{ucas}{teacher}{\def\ucas@instructor{#1}\def\ucas@instructorlabel{授\hfill 课\hfill 教\hfill 师}}
+\define@key{ucas}{date}{\def\ucas@date{#1}}
+\define@key{ucas}{logo}{\def\ucas@logo{#1}}
+\define@key{ucas}{logowidth}{\def\ucas@logowidth{#1}}
+\define@key{ucas}{header}{\def\ucas@header{#1}\ucas@header@customtrue}
+\define@key{ucas}{headerleft}{\def\ucas@headerleft{#1}}
+\define@key{ucas}{headerright}{\def\ucas@headerright{#1}}
+\define@key{ucas}{linespread}{%
+    \def\ucas@linespread{#1}%
+    \linespread{#1}\selectfont
+}
+\define@key{ucas}{bibstyle}{\def\ucas@bibstyle{#1}}
+\define@key{ucas}{colorlinks}[true]{%
+    \csname ucas@colorlinks#1\endcsname
+    \ifucas@colorlinks
+        \hypersetup{colorlinks=true,linkcolor=ucasblue,citecolor=ucasblue,urlcolor=ucasblue,filecolor=ucasblue}%
+    \else
+        \hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black,filecolor=black}%
+    \fi
+}
+
+\newcommand{\ucassetup}[1]{%
+    \setkeys{ucas}{#1}%
+    \ucas@apply@header
+}
+
+%%========================================
+%% 4. 行距、图表标题与列表细节优化
+%%========================================
+% 默认行距（12pt 小四号字配 1.35 倍行距约合 20pt；如需标准 1.5 倍行距可在 \ucassetup 中设 linespread=1.5）
+\linespread{\ucas@linespread}\selectfont
+
+% 图表标题采用中文学术规范：五号/小号字、标签加粗、中间空一格（无冒号）
+\captionsetup{
+    font=small,
+    labelfont=bf,
+    labelsep=quad
+}
+\captionsetup[sub]{
+    font=small,
+    labelfont=bf,
+    labelsep=space
+}
+
+% 紧凑美观的列表间距
+\setlist[itemize]{topsep=4pt, itemsep=2pt, parsep=0pt}
+\setlist[enumerate]{topsep=4pt, itemsep=2pt, parsep=0pt}
+
+%%========================================
+%% 5. 参考文献设置（优先支持 GB/T 7714 国标）
+%%========================================
+\PassOptionsToPackage{hyphens}{url}
+\IfFileExists{gbt7714.sty}{%
+    \RequirePackage[inline,sort&compress]{gbt7714}%
+    \ifdef{\gbtsetup}{\gbtsetup{bibpunct=half}}{}%
+}{%
+    \RequirePackage[numbers,sort&compress]{natbib}%
+}
+
+% 提供上标引用命令 \upcite{}（行内平排使用 \cite{}）
+\providecommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+\newcommand{\reference}[1][reference]{%
+    \ifdefstring{\ucas@bibstyle}{auto}{%
+        \IfFileExists{gbt7714.sty}{%
+            \@ifpackagelater{gbt7714}{2024/01/01}{%
+                \bibliographystyle{gbt7714-numeric}%
+            }{%
+                \bibliographystyle{gbt7714-numerical}%
+            }%
+        }{%
+            \bibliographystyle{unsrt}%
+        }%
+    }{%
+        \bibliographystyle{\ucas@bibstyle}%
+    }%
+    \bibliography{#1}%
+}
+
+%%========================================
+%% 6. 超链接、交叉引用与定理环境
+%%========================================
+\RequirePackage[
+    unicode=true,
+    colorlinks=true,
+    linkcolor=ucasblue,
+    citecolor=ucasblue,
+    urlcolor=ucasblue,
+    filecolor=ucasblue,
+    bookmarksnumbered=true,
+    bookmarksopen=true,
+    pdfstartview=FitH
+]{hyperref}
+
+% 算法环境中文汉化
+\floatname{algorithm}{算法}
+\algrenewcommand\algorithmicrequire{\textbf{输入：}}
+\algrenewcommand\algorithmicensure{\textbf{输出：}}
+
+% 中文交叉引用 \autoref 名称定义
 \def\equationautorefname{式}
 \def\footnoteautorefname{脚注}
 \def\itemautorefname{项}
 \def\figureautorefname{图}
+\def\subfigureautorefname{子图}
 \def\tableautorefname{表}
 \def\partautorefname{篇}
 \def\appendixautorefname{附录}
 \def\chapterautorefname{章}
 \def\sectionautorefname{节}
-\def\subsectionautorefname{小小节}
-\def\subsubsectionautorefname{subsubsection}
+\def\subsectionautorefname{小节}
+\def\subsubsectionautorefname{小节}
 \def\paragraphautorefname{段落}
 \def\subparagraphautorefname{子段落}
 \def\FancyVerbLineautorefname{行}
-\def\theoremautorefname{定理}
+\def\algorithmautorefname{算法}
+\renewcommand{\lstlistingname}{代码}
+\providecommand{\lstlistingautorefname}{代码}
 
+% 定理环境及 \autoref 中文名称定义（现代 LaTeX 内核原生支持共享计数器名称识别）
 \newtheorem{Theorem}{定理}[section]
-\newtheorem{Lemma}[Theorem]{引理}
-\newtheorem{Corollary}[Theorem]{推论}
-\newtheorem{Proposition}[Theorem]{命题}
-\newtheorem{Definition}[Theorem]{定义}
-\newtheorem{Example}[Theorem]{例}
+\providecommand*{\Theoremautorefname}{定理}
 
-%%参考文献设置
-\newcommand{\reference}{
-%\nocite{*}   %打开此选项会列出bib里面的所有参考文献
-\bibliographystyle{unsrt} %规定了参考文献的格式
-\begin{center}%居中
-	\bibliography{reference} %调出LaTeX生成参考文献列表
-\end{center}
+\newcommand{\ucas@newtheorem}[2]{%
+    \newtheorem{#1}[Theorem]{#2}%
+    \expandafter\def\csname #1autorefname\endcsname{#2}%
+}
+\ucas@newtheorem{Lemma}{引理}
+\ucas@newtheorem{Corollary}{推论}
+\ucas@newtheorem{Proposition}{命题}
+\ucas@newtheorem{Definition}{定义}
+\ucas@newtheorem{Example}{例}
+\ucas@newtheorem{Remark}{注}
+
+%%========================================
+%% 7. 代码块样式与特色组件（文本框、下划线）
+%%========================================
+\lstset{
+    basicstyle=\small\ttfamily,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt,
+    xleftmargin=2em,
+    xrightmargin=0.5em,
+    backgroundcolor=\color{codebg},
+    frame=single,
+    framerule=0.5pt,
+    rulecolor=\color{codeframe},
+    breaklines=true,
+    breakatwhitespace=false,
+    columns=flexible,
+    keepspaces=true,
+    showstringspaces=false,
+    tabsize=4,
+    keywordstyle=\color{ucasblue}\bfseries,
+    commentstyle=\color{codecomment}\itshape,
+    stringstyle=\color{codestring},
+    extendedchars=false,
+    captionpos=b
 }
 
-%%文本框设置
-\newcommand{\tbox}[1]{
-\begin{center}
-\begin{tcolorbox}[colback=gray!10,%gray background
-                  colframe=black,% black frame colour
-                  width=8cm,% Use 8cm total width,
-                  arc=1mm, auto outer arc,
-                  boxrule=0.5pt,
-                 ]
-{#1}
-\end{tcolorbox}
-\end{center}
+% 固定长度居中下划线命令 \dlmu[长度]{内容}
+\newcommand\dlmu[2][4cm]{\hskip1pt\underline{\hb@xt@ #1{\hss#2\hss}}\hskip3pt}
+
+% 圆角提示文本框 \tbox[宽度]{内容}
+\newcommand{\tbox}[2][0.96\textwidth]{%
+    \begin{center}
+    \begin{tcolorbox}[
+        colback=gray!8,
+        colframe=ucasblue!75!black,
+        width=#1,
+        arc=1.2mm,
+        auto outer arc,
+        boxrule=0.6pt,
+        left=8pt,
+        right=8pt,
+        top=6pt,
+        bottom=6pt
+    ]
+    #2
+    \end{tcolorbox}
+    \end{center}
 }
 
-%%页眉设置
+%%========================================
+%% 8. 中英文摘要与关键词环境
+%%========================================
+% 中文摘要环境
+\renewenvironment{abstract}{%
+    \par\vspace{0.4\baselineskip}%
+    \begin{center}%
+        {\heiti\Large\textbf{摘\quad 要}}%
+    \end{center}%
+    \vspace{0.2\baselineskip}%
+    \list{}{%
+        \setlength{\leftmargin}{0pt}%
+        \setlength{\rightmargin}{0pt}%
+        \setlength{\listparindent}{2\ccwd}%
+        \setlength{\itemindent}{\listparindent}%
+        \setlength{\parsep}{0pt}%
+        \setlength{\topsep}{0pt}%
+    }%
+    \item\relax\normalsize
+}{%
+    \endlist
+    \vspace{0.4\baselineskip}%
+}
+
+% 中文关键词命令（置于 abstract 环境内或紧随其后均可）
+\newcommand{\keywords}[1]{%
+    \par\vspace{0.6\baselineskip}%
+    \noindent{\heiti\textbf{关键词：}}#1\par
+}
+
+% 英文摘要环境（可选）
+\newenvironment{enabstract}{%
+    \par\vspace{0.8\baselineskip}%
+    \begin{center}%
+        {\Large\bfseries Abstract}%
+    \end{center}%
+    \vspace{0.2\baselineskip}%
+    \list{}{%
+        \setlength{\leftmargin}{0pt}%
+        \setlength{\rightmargin}{0pt}%
+        \setlength{\listparindent}{2em}%
+        \setlength{\itemindent}{\listparindent}%
+        \setlength{\parsep}{0pt}%
+        \setlength{\topsep}{0pt}%
+    }%
+    \item\relax\normalsize
+}{%
+    \endlist
+    \vspace{0.4\baselineskip}%
+}
+
+% 英文关键词命令（可选）
+\newcommand{\enkeywords}[1]{%
+    \par\vspace{0.6\baselineskip}%
+    \noindent\textbf{Keywords: }#1\par
+}
+
+%%========================================
+%% 9. 页眉页脚、前置页与封面排版
+%%========================================
 \pagestyle{fancy}
-\fancyhead[L]{}%%留空则不显示
-\fancyhead[C]{\fangsong 页眉中}%%留空则不显示
-\fancyhead[R]{}%%留空则不显示
+\newcommand{\ucas@apply@header}{%
+    \fancyhf{}%
+    \fancyhead[L]{\fangsong\small\ucas@headerleft}%
+    \ifucas@header@custom
+        \fancyhead[C]{\fangsong\small\ucas@header}%
+    \else
+        \fancyhead[C]{\fangsong\small\ucas@title}%
+    \fi
+    \fancyhead[R]{\fangsong\small\ucas@headerright}%
+    \fancyfoot[C]{\small\thepage}%
+    \ifdefempty{\ucas@headerleft}{%
+        \ifdefempty{\ucas@headerright}{%
+            \ifucas@header@custom
+                \ifdefempty{\ucas@header}{\renewcommand{\headrulewidth}{0pt}}{\renewcommand{\headrulewidth}{0.4pt}}%
+            \else
+                \renewcommand{\headrulewidth}{0.4pt}%
+            \fi
+        }{\renewcommand{\headrulewidth}{0.4pt}}%
+    }{\renewcommand{\headrulewidth}{0.4pt}}%
+}
+\ucas@apply@header
 
-
-%封面页设置
-{   
-    \title{ \vspace{3cm} \heiti \Huge \textbf{{XXXX课程报告}} \par
-    \vspace{1cm} 
-    \heiti \Large {\underline{XXXXXX进展调研}}    
-    \vspace{3cm} }%标题
-
-    \author{
-    \vspace{0.5cm}
-    \kaishu\Large 姓名\ \dlmu[9cm]{XXX} \qquad \\ %姓名 
-    \vspace{0.5cm}
-    \kaishu\Large  学号\ \dlmu[9cm]{在此填写学号} \qquad  \\ %学号
-    \vspace{0.5cm}
-    \kaishu\Large   院所\ \dlmu[9cm]{中国科学院计算技术研究所} %院所
-        }
-        
-    \date{\today} % 默认为今天的日期，可以注释掉不显示日期
+% 前置部分（摘要、目录）使用罗马数字页码，正文从第 1 页阿拉伯数字开始
+\providecommand{\frontmatter}{%
+    \clearpage
+    \pagenumbering{Roman}%
+}
+\providecommand{\mainmatter}{%
+    \clearpage
+    \pagenumbering{arabic}%
 }
 
-%%在这里可更改封面logo
-\newcommand{\cover}{
-%%封面校名logo，图片都在figures文件夹里
-\begin{figure}
-	\centering
-        \vspace{2cm}
-	\includegraphics[width=0.6\textwidth]{figures/ucas_logo.pdf}
-\end{figure} 
-
-\maketitle
+% 独立封面页命令 \cover
+\newlength{\ucas@labelwidth}
+\newcommand{\ucas@inforow}[2]{%
+    \par\vspace{0.42cm}%
+    \mbox{\makebox[\ucas@labelwidth][s]{#1}\hspace{0.6em}\dlmu[9cm]{#2}}%
+}
+\newcommand{\cover}{%
+    \hypersetup{
+        pdftitle={\ucas@title},
+        pdfauthor={\ucas@author},
+        pageanchor=false
+    }%
+    \begin{titlepage}%
+        \thispagestyle{empty}%
+        \centering
+        \vspace*{1.6cm}%
+        % 院校 Logo
+        \includegraphics[width=\ucas@logowidth]{\ucas@logo}\par
+        \vspace{2.4cm}%
+        % 主标题与可选副标题
+        {\heiti\Huge\textbf{\ucas@title}\par}%
+        \ifdefempty{\ucas@subtitle}{}{%
+            \vspace{0.9cm}%
+            {\heiti\Large\uline{\ucas@subtitle}\par}%
+        }%
+        \vfill
+        % 动态对齐个人信息栏（若启用四字“指导教师”则自动加宽标签列）
+        {\kaishu\Large
+            \ifdefempty{\ucas@instructor}{%
+                \setlength{\ucas@labelwidth}{2.2\ccwd}%
+            }{%
+                \setlength{\ucas@labelwidth}{4.2\ccwd}%
+            }%
+            \ifdefempty{\ucas@course}{}{\ucas@inforow{课\hfill 程}{\ucas@course}}%
+            \ifdefempty{\ucas@major}{}{\ucas@inforow{\ucas@majorlabel}{\ucas@major}}%
+            \ifdefempty{\ucas@author}{}{\ucas@inforow{姓\hfill 名}{\ucas@author}}%
+            \ifdefempty{\ucas@id}{}{\ucas@inforow{学\hfill 号}{\ucas@id}}%
+            \ifdefempty{\ucas@institute}{}{\ucas@inforow{院\hfill 所}{\ucas@institute}}%
+            \ifdefempty{\ucas@instructor}{}{\ucas@inforow{\ucas@instructorlabel}{\ucas@instructor}}%
+        \par}%
+        \vfill
+        \ifdefempty{\ucas@date}{}{%
+            {\songti\large\ucas@date\par}%
+        }%
+        \vspace*{0.8cm}%
+    \end{titlepage}%
+    \hypersetup{pageanchor=true}%
 }
 
+\makeatother
+\endinput

@@ -1,0 +1,41 @@
+# LaTeX auxiliary and build files
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex
+*.synctex(busy)
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+*-BSTcontrol.bib
+missfont.log
+mfput.log
+_minted-*
+
+# Generated outputs
+main.pdf
+UCAS_Latex_Template.zip
+
+# Keep vector figures tracked
+!figures/*.pdf
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+*~
